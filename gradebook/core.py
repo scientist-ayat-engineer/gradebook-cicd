@@ -25,7 +25,7 @@ def calculate_average(scores: List[float]) -> float:
 def get_grade(score: float) -> str:
     """Convert a numeric score (0-100) into a letter grade."""
     score = _validate_score(score)
-    if score > 90:
+    if score >= 90:
         return "A"
     if score >= 80:
         return "B"
