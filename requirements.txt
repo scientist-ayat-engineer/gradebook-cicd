@@ -1,0 +1,4 @@
+# Runtime dependencies (the grading logic itself uses only the standard library;
+# FastAPI serves the optional web interface).
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0

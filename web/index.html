@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GradeBook · Turn marks into grades</title>
+<meta name="description" content="GradeBook calculates averages, letter grades and class reports. A Python app with a complete CI/CD pipeline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<script>try{if(matchMedia('(prefers-color-scheme: light)').matches)document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="fx"></div><div class="orb o1"></div><div class="orb o2"></div>
+
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="#top"><span class="logo">G</span>GradeBook</a>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab on" data-tab="calc" type="button">Calculator</button>
+    <button class="tab" data-tab="class" type="button">Class report</button>
+  </nav>
+  <a class="ghost icon-link" href="https://github.com/scientistayat-engineer/gradebook-cicd" target="_blank" rel="noopener">GitHub ↗</a>
+  <button class="icon" id="theme" type="button" aria-label="Toggle dark or light mode">☾</button>
+</div></header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <span class="pill"><span class="dot"></span>Python · FastAPI · GitHub Actions</span>
+    <h1>Turn marks into <span class="g">grades, instantly.</span></h1>
+    <p class="lead">Enter your marks and get the average, letter grade and pass/fail result. Or build a full class report in seconds.</p>
+  </section>
+
+  <!-- ========== Calculator ========== -->
+  <section id="tab-calc" class="grid2">
+    <div class="card">
+      <h2>Enter marks</h2>
+      <label class="lbl" for="sname">Student name</label>
+      <input id="sname" class="inp" placeholder="e.g. Ayesha" maxlength="60" autocomplete="off">
+
+      <div class="lbl row-between">Subjects <span class="hint">marks from 0 to 100</span></div>
+      <div id="subjects"></div>
+      <div class="btnrow">
+        <button class="btn ghost" id="addSubject" type="button">＋ Add subject</button>
+        <button class="btn ghost" id="sample" type="button">Try sample</button>
+      </div>
+      <div class="err" id="err1" role="alert"></div>
+      <button class="btn big" id="calc" type="button">Calculate grade ➤</button>
+    </div>
+
+    <div class="card result-card">
+      <h2>Result</h2>
+      <div id="empty" class="empty">
+        <div class="emoji">📊</div>
+        <p>Your result will appear here.<br>Add some marks and press <b>Calculate</b>.</p>
+      </div>
+      <div id="result" hidden aria-live="polite">
+        <div class="rtop">
+          <div class="gaugewrap">
+            <svg class="gauge" viewBox="0 0 160 160" aria-hidden="true">
+              <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient></defs>
+              <circle class="track" cx="80" cy="80" r="68"/>
+              <circle class="arc" id="arc" cx="80" cy="80" r="68"/>
+            </svg>
+            <div class="gtext"><b id="avg">0</b><small>average %</small></div>
+          </div>
+          <div class="gradebox"><span id="grade">A</span><small>Grade</small></div>
+        </div>
+        <div class="rmeta"><span id="rname" class="rname"></span><span id="status" class="chip"></span></div>
+        <div class="mini">
+          <div><b id="mCount">0</b><small>Subjects</small></div>
+          <div><b id="mHigh">0</b><small>Highest</small></div>
+          <div><b id="mLow">0</b><small>Lowest</small></div>
+        </div>
+        <div id="bars" class="bars"></div>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="row-between"><h2>Recent results</h2><button class="btn ghost small" id="clearHist" type="button">Clear</button></div>
+      <div id="history" class="history"></div>
+    </div>
+  </section>
+
+  <!-- ========== Class report ========== -->
+  <section id="tab-class" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Students</h2>
+        <p class="hint2">Type the marks of each student, separated by commas.</p>
+        <div id="students"></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="addStudent" type="button">＋ Add student</button>
+          <button class="btn ghost" id="classSample" type="button">Load sample class</button>
+        </div>
+        <div class="err" id="err2" role="alert"></div>
+        <button class="btn big" id="report" type="button">Generate report ➤</button>
+      </div>
+      <div class="card result-card">
+        <h2>Class summary</h2>
+        <div id="cempty" class="empty">
+          <div class="emoji">🏫</div>
+          <p>Add your students and press <b>Generate report</b>.</p>
+        </div>
+        <div id="cresult" hidden aria-live="polite">
+          <div class="stats3">
+            <div class="stat"><small>Class average</small><b id="cAvg">0</b></div>
+            <div class="stat"><small>Top student</small><b id="cTop">-</b></div>
+            <div class="stat"><small>Passed</small><b id="cPass">0</b></div>
+          </div>
+          <div id="cbars" class="bars"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="tableCard" hidden>
+      <h2>Full report</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Student</th><th>Average</th><th>Grade</th><th>Result</th></tr></thead>
+          <tbody id="ctable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Pipeline ========== -->
+  <section class="card pipeline">
+    <div>
+      <span class="eyebrow">CI/CD</span>
+      <h2>Protected by an automated pipeline</h2>
+      <p class="hint2">Every push to GitHub runs lint checks and the full test suite with GitHub Actions. Broken code is caught before it ships.</p>
+      <a class="badge" href="https://github.com/scientistayat-engineer/gradebook-cicd/actions" target="_blank" rel="noopener">
+        <img src="https://github.com/scientistayat-engineer/gradebook-cicd/actions/workflows/ci.yml/badge.svg" alt="CI status badge" height="20">
+      </a>
+    </div>
+    <ol class="steps">
+      <li><b>git push</b><small>Code reaches GitHub</small></li>
+      <li><b>GitHub Actions</b><small>Ruff + pytest on Python 3.11 and 3.12</small></li>
+      <li><b>✅ Pass or ❌ Fail</b><small>Only green code is trusted</small></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">GradeBook · A CI/CD task project · Built with FastAPI</div></footer>
+<script src="/static/script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+name: CI
+
+# Runs automatically on EVERY push (any branch) and on every pull request.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:   # also lets you start it manually from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (Ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Run the linter
+        run: ruff check .
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run the automated tests (with coverage)
+        run: pytest -v --cov=gradebook --cov-report=term-missing --cov-fail-under=90
+
+      - name: Smoke test the app
+        run: python -m gradebook --name "CI Bot" 90 80 70
